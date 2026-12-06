@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我们的小窝 ♡</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #ffeef2 0%, #ffd6e0 50%, #ffe9f0 100%);
+    color: #5a3a44;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* 漂浮爱心背景 */
+  .heart-bg { position: fixed; top: -10vh; font-size: 20px; color: #ff9db4; opacity: .5; animation: fall linear infinite; z-index: 0; }
+  @keyframes fall { to { transform: translateY(120vh) rotate(360deg); } }
+
+  .container { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; padding: 30px 18px 60px; }
+
+  header { text-align: center; padding: 30px 0 10px; }
+  header h1 { font-size: 30px; letter-spacing: 2px; color: #e05a7d; }
+  header .names { margin-top: 8px; font-size: 18px; color: #a86072; }
+  header .names span { color: #e05a7d; font-weight: bold; }
+
+  /* 倒计时卡片 */
+  .count-card {
+    background: rgba(255,255,255,.75); border-radius: 20px; padding: 22px;
+    margin: 22px 0; text-align: center; box-shadow: 0 8px 24px rgba(224,90,125,.15);
+  }
+  .count-card h2 { font-size: 18px; margin-bottom: 12px; color: #e05a7d; }
+  .days { font-size: 46px; font-weight: bold; color: #e05a7d; }
+  .count-card .sub { margin-top: 8px; font-size: 14px; color: #9a7080; }
+  .count-grid { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
+  .count-grid div { text-align: center; }
+  .count-grid .num { font-size: 26px; font-weight: bold; color: #e05a7d; }
+  .count-grid .label { font-size: 12px; color: #9a7080; }
+
+  /* 相册轮播 */
+  .section { background: rgba(255,255,255,.75); border-radius: 20px; padding: 22px; margin: 22px 0; box-shadow: 0 8px 24px rgba(224,90,125,.15); }
+  .section h2 { font-size: 19px; color: #e05a7d; margin-bottom: 16px; text-align: center; }
+  .carousel { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; background: #f3d6de; }
+  .carousel img { width: 100%; height: 100%; object-fit: cover; position: absolute; opacity: 0; transition: opacity 1s; }
+  .carousel img.active { opacity: 1; }
+  .carousel .dot { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+  .carousel .dot i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.6); cursor: pointer; }
+  .carousel .dot i.on { background: #e05a7d; }
+  .carousel .empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#c98a9b; font-size:14px; }
+
+  /* 留言板 */
+  .msg-box { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .msg-box input, .msg-box textarea {
+    width: 100%; padding: 12px; border: 1px solid #f0b8c8; border-radius: 12px;
+    font-size: 15px; background: #fff; resize: vertical;
+  }
+  .msg-box textarea { min-height: 70px; }
+  .msg-box button {
+    align-self: flex-start; padding: 10px 26px; background: #e05a7d; color: #fff;
+    border: none; border-radius: 12px; font-size: 15px; cursor: pointer;
+  }
+  .msg-box button:hover { background: #d04a6d; }
+  .msg-box button:disabled { background: #f0a8bc; cursor: not-allowed; }
+  .msg-list { display: flex; flex-direction: column; gap: 10px; }
+  .msg-item { background: #fff; border-radius: 12px; padding: 12px 14px; border-left: 4px solid #ffb3c6; }
+  .msg-item .who { font-weight: bold; color: #e05a7d; font-size: 14px; }
+  .msg-item .time { font-size: 12px; color: #b08a96; margin-left: 8px; }
+  .msg-item .text { margin-top: 6px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  .msg-status { font-size: 13px; color: #b08a96; text-align: center; padding: 8px; }
+
+  /* 音乐按钮 */
+  .music-btn {
+    position: fixed; right: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 50%;
+    background: #e05a7d; color: #fff; border: none; font-size: 22px; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(224,90,125,.4); z-index: 10;
+  }
+  footer { text-align: center; margin-top: 30px; font-size: 13px; color: #b08a96; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>♡ 我们的小窝 ♡</h1>
+  <div class="names"><span id="nameA">林久祥</span> ♥ <span id="nameB">她的名字</span></div>
+</header>
+
+<div class="container">
+
+  <!-- 纪念日倒计时 -->
+  <div class="count-card">
+    <h2>我们在一起的第</h2>
+    <div class="days" id="daysCount">0</div>
+    <div class="sub">天 · 距离下一个纪念日还有</div>
+    <div class="count-grid">
+      <div><div class="num" id="cdD">0</div><div class="label">天</div></div>
+      <div><div class="num" id="cdH">0</div><div class="label">时</div></div>
+      <div><div class="num" id="cdM">0</div><div class="label">分</div></div>
+      <div><div class="num" id="cdS">0</div><div class="label">秒</div></div>
+    </div>
+  </div>
+
+  <!-- 合照轮播（照片从云端读取） -->
+  <div class="section">
+    <h2>♡ 我们的合照 ♡</h2>
+    <div class="carousel" id="carousel">
+      <div class="empty" id="photoEmpty">照片上传后会自动显示在这里～</div>
+      <div class="dot" id="dots"></div>
+    </div>
+  </div>
+
+  <!-- 悄悄话留言板（存在云端，换手机不丢） -->
+  <div class="section">
+    <h2>♡ 悄悄话 ♡</h2>
+    <div class="msg-box">
+      <input id="msgName" placeholder="写你的名字（如：久祥 / 宝贝）">
+      <textarea id="msgText" placeholder="想对她说的话……"></textarea>
+      <button id="sendBtn" onclick="addMsg()">写下悄悄话 ♥</button>
+    </div>
+    <div class="msg-status" id="msgStatus">正在加载留言…</div>
+    <div class="msg-list" id="msgList"></div>
+  </div>
+
+  <footer>Made with ♥ · 愿岁岁年年，皆是我们</footer>
+</div>
+
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">♪</button>
+<audio id="bgm" loop src="music.mp3"></audio>
+
+<!-- Supabase 官方前端 SDK（CDN 引入，无需安装） -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   ① 只需要改这一块！（部署时在 Vercel 环境变量里也可以填，
+      这里填了就直接生效，二选一）
+   ============================================================ */
+const CONFIG = {
+  // 你的 Supabase 项目地址（已填好）
+  SUPABASE_URL: "https://yvlpoxcukyfikjmqehls.supabase.co",
+  // 公开 publishable key（已填好；secret 密钥切勿写在这里）
+  SUPABASE_ANON_KEY: "sb_publishable_DBz0W5vKbKqUQmvw8H-nLg_k6RMAijO",
+
+  // 你们的信息
+  NAME_A: "林久祥",        // 左边名字
+  NAME_B: "王瑶",          // 右边名字
+  START_DATE: "2026-09-15T00:00:00", // 在一起的日期
+  ANNIV_MONTH: 9,         // 纪念日月份（1月=1）
+  ANNIV_DAY: 15,          // 纪念日几号
+  PHOTO_BUCKET: "photos", // Supabase 里存照片的存储桶名字（教程里建）
+};
+/* ============================================================ */
+
+// 顶部名字
+document.getElementById("nameA").textContent = CONFIG.NAME_A;
+document.getElementById("nameB").textContent = CONFIG.NAME_B;
+
+// ---------- 初始化 Supabase ----------
+let supabase = null;
+if (CONFIG.SUPABASE_URL.startsWith("https://") && CONFIG.SUPABASE_ANON_KEY.length > 20) {
+  supabase = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+}
+
+// ---------- 在一起天数 ----------
+const START_DATE = new Date(CONFIG.START_DATE);
+function updateDays() {
+  const diff = new Date() - START_DATE;
+  document.getElementById("daysCount").textContent = Math.floor(diff / 86400000);
+}
+
+// ---------- 纪念日倒计时 ----------
+function updateCountdown() {
+  const now = new Date();
+  let next = new Date(now.getFullYear(), CONFIG.ANNIV_MONTH - 1, CONFIG.ANNIV_DAY);
+  if (next <= now) next = new Date(now.getFullYear() + 1, CONFIG.ANNIV_MONTH - 1, CONFIG.ANNIV_DAY);
+  let t = next - now;
+  const d = Math.floor(t / 86400000); t -= d * 86400000;
+  const h = Math.floor(t / 3600000);  t -= h * 3600000;
+  const m = Math.floor(t / 60000);    t -= m * 60000;
+  const s = Math.floor(t / 1000);
+  document.getElementById("cdD").textContent = d;
+  document.getElementById("cdH").textContent = h;
+  document.getElementById("cdM").textContent = m;
+  document.getElementById("cdS").textContent = s;
+}
+
+// ---------- 照片轮播（从云端存储桶读取） ----------
+async function loadPhotos() {
+  if (!supabase) return;
+  const { data, error } = await supabase.storage
+    .from(CONFIG.PHOTO_BUCKET)
+    .list("", { sortBy: { column: "created_at", order: "asc" } });
+  if (error || !data || data.length === 0) {
+    document.getElementById("photoEmpty").textContent = "照片上传后会自动显示在这里～";
+    return;
+  }
+  const files = data.filter(f => f.name.match(/\.(jpg|jpeg|png|webp|gif)$/i));
+  if (files.length === 0) return;
+
+  const carousel = document.getElementById("carousel");
+  const dotsBox = document.getElementById("dots");
+  document.getElementById("photoEmpty").remove();
+  dotsBox.innerHTML = "";
+
+  files.forEach((f, i) => {
+    const { data: urlData } = supabase.storage.from(CONFIG.PHOTO_BUCKET).getPublicUrl(f.name);
+    const img = document.createElement("img");
+    img.src = urlData.publicUrl;
+    img.alt = "合照" + (i + 1);
+    if (i === 0) img.classList.add("active");
+    carousel.appendChild(img);
+
+    const dot = document.createElement("i");
+    if (i === 0) dot.classList.add("on");
+    dot.onclick = () => show(i);
+    dotsBox.appendChild(dot);
+  });
+
+  const imgs = carousel.querySelectorAll("img");
+  let cur = 0;
+  window.show = function (i) {
+    imgs[cur].classList.remove("active");
+    dotsBox.children[cur].classList.remove("on");
+    cur = i;
+    imgs[cur].classList.add("active");
+    dotsBox.children[cur].classList.add("on");
+  };
+  setInterval(() => window.show((cur + 1) % imgs.length), 3500);
+}
+
+// ---------- 留言板（云端数据库） ----------
+async function loadMsgs() {
+  const status = document.getElementById("msgStatus");
+  if (!supabase) { status.textContent = "还没填 Supabase 配置，留言暂不可用（看教程第 4 步）"; return; }
+  const { data, error } = await supabase
+    .from("messages")
+    .select("name, text, created_at")
+    .order("created_at", { ascending: false });
+  if (error) { status.textContent = "留言加载失败：" + error.message; return; }
+  status.textContent = "";
+  renderMsgs(data || []);
+}
+
+function renderMsgs(list) {
+  const box = document.getElementById("msgList");
+  if (list.length === 0) { box.innerHTML = '<div class="msg-status">还没有留言，写下第一句吧 ♥</div>'; return; }
+  box.innerHTML = list.map(m => {
+    const time = new Date(m.created_at).toLocaleString("zh-CN");
+    const safeText = (m.text || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+    const safeName = (m.name || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+    return `<div class="msg-item"><span class="who">${safeName}</span><span class="time">${time}</span><div class="text">${safeText}</div></div>`;
+  }).join("");
+}
+
+async function addMsg() {
+  if (!supabase) { alert("先按教程填好 Supabase 配置哦～"); return; }
+  const name = document.getElementById("msgName").value.trim();
+  const text = document.getElementById("msgText").value.trim();
+  if (!name || !text) { alert("名字和话都要写哦～"); return; }
+  const btn = document.getElementById("sendBtn");
+  btn.disabled = true; btn.textContent = "发送中…";
+  const { error } = await supabase.from("messages").insert({ name, text });
+  btn.disabled = false; btn.textContent = "写下悄悄话 ♥";
+  if (error) { alert("发送失败：" + error.message); return; }
+  document.getElementById("msgText").value = "";
+  loadMsgs();
+}
+
+// 实时监听：对方刚发的留言，这边自动出现（不用刷新）
+if (supabase) {
+  supabase.channel("msgs")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => loadMsgs())
+    .subscribe();
+}
+
+// ---------- 背景音乐 ----------
+const bgm = document.getElementById("bgm");
+let playing = false;
+function toggleMusic() {
+  if (playing) { bgm.pause(); playing = false; document.getElementById("musicBtn").textContent = "♪"; }
+  else { bgm.play(); playing = true; document.getElementById("musicBtn").textContent = "♫"; }
+}
+
+// ---------- 启动 ----------
+updateDays(); updateCountdown();
+setInterval(updateCountdown, 1000);
+loadPhotos();
+loadMsgs();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
